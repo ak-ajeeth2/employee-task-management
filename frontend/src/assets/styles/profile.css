@@ -1,0 +1,47 @@
+.profile-card{
+    background:#fff;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+    margin-bottom:25px;
+}
+
+.profile-card h2{
+    margin-bottom:25px;
+}
+
+.profile-card form{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.profile-card label{
+    font-weight:600;
+}
+
+.profile-card input{
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    font-size:15px;
+}
+
+.profile-card input:disabled{
+    background:#f3f4f6;
+}
+
+.profile-card button{
+    margin-top:15px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.profile-card button:hover{
+    background:#1d4ed8;
+}

@@ -1,0 +1,274 @@
+/* ===========================
+   AUTH PAGE
+=========================== */
+
+* {
+  box-sizing: border-box;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  overflow: hidden;
+}
+
+/* ===========================
+   LEFT PANEL
+=========================== */
+
+.auth-left {
+  flex: 1;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 70px;
+}
+
+.brand h1 {
+  font-size: 48px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.brand p {
+  font-size: 18px;
+  line-height: 1.8;
+  max-width: 520px;
+  opacity: .95;
+}
+
+/* ===========================
+   FEATURES
+=========================== */
+
+.feature-list {
+  margin-top: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: fit-content;
+  padding: 18px 24px;
+  background: rgba(255,255,255,.12);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  transition: .3s;
+}
+
+.feature-item:hover {
+  transform: translateX(10px);
+  background: rgba(255,255,255,.2);
+}
+
+.feature-item svg{
+  font-size:28px;
+}
+
+.feature-item span{
+  font-size:18px;
+  font-weight:600;
+}
+
+
+/* ===========================
+   RIGHT SIDE
+=========================== */
+
+.auth-right{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+/* ===========================
+   LOGIN CARD
+=========================== */
+
+.auth-card{
+    width:100%;
+    max-width:470px;
+    background:#fff;
+    border-radius:20px;
+    padding:45px;
+    box-shadow:0 20px 60px rgba(0,0,0,.15);
+}
+
+.auth-card h2{
+    text-align:center;
+    font-size:34px;
+    margin-bottom:10px;
+    color:#1f2937;
+}
+
+.auth-card p{
+    text-align:center;
+    color:#6b7280;
+    margin-bottom:35px;
+}
+
+/* ===========================
+   INPUTS
+=========================== */
+
+.input-group{
+    position:relative;
+    margin-bottom:22px;
+}
+
+.input-group input{
+    width:100%;
+    padding:15px 48px;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    font-size:16px;
+    transition:.3s;
+    outline:none;
+}
+
+.input-group input:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.15);
+}
+
+.input-icon{
+    position:absolute;
+    top:50%;
+    left:18px;
+    transform:translateY(-50%);
+    color:#6b7280;
+}
+
+
+/* ===========================
+   PASSWORD ICON
+=========================== */
+
+.password-toggle{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:#6b7280;
+    font-size:18px;
+}
+
+/* ===========================
+   BUTTON
+=========================== */
+
+.login-btn{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:#fff;
+    font-size:17px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.login-btn:hover{
+    background:#1d4ed8;
+    transform:translateY(-2px);
+    box-shadow:0 12px 25px rgba(37,99,235,.25);
+}
+
+.login-btn:disabled{
+    background:#93c5fd;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+}
+
+/* ===========================
+   LINKS
+=========================== */
+
+.auth-link{
+    text-align:center;
+    margin-top:25px;
+}
+
+.auth-link a{
+    margin-left:6px;
+    color:#2563eb;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.auth-link a:hover{
+    text-decoration:underline;
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media(max-width:992px){
+.auth-page{
+    flex-direction:column;
+}
+
+.auth-left{
+    display:none;
+}
+
+.auth-right{
+    width:100%;
+    padding:30px;
+}
+
+.auth-card{
+    max-width:500px;
+}
+
+}
+
+@media(max-width:576px){
+
+.auth-right{
+    padding:20px;
+}
+
+.auth-card{
+  padding:30px 22px;
+}
+
+.auth-card h2{
+    font-size:28px;
+}
+
+.input-group input{
+    padding:14px 45px;
+}
+
+}
+.auth-card h2 {
+  margin-top: 0;
+}
+
+.auth-card form {
+  margin-top: 30px;
+}
+
+.input-group input::placeholder {
+  color: #9ca3af;
+}
+
+.login-btn:active {
+  transform: scale(.98);
+}

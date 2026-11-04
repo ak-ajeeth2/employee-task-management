@@ -1,0 +1,109 @@
+.role-badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.role-badge.admin {
+  background: #2563eb;
+}
+
+.role-badge.employee {
+  background: #16a34a;
+}
+.employee-table{
+    width:100%;
+    border-collapse:collapse;
+    background:#fff;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+
+.employee-table th{
+    background:#2563eb;
+    color:#fff;
+    padding:16px;
+    text-align:left;
+}
+
+.employee-table td{
+    padding:18px;
+    border-bottom:1px solid #eee;
+}
+
+.employee-table tbody tr:hover{
+    background:#f8fafc;
+}
+
+.employee-info{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.employee-info h4{
+    margin:0;
+}
+
+.employee-info p{
+    margin:3px 0 0;
+    color:#777;
+    font-size:14px;
+}
+
+.avatar{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:#2563eb;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.role{
+    padding:6px 12px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.role.admin{
+    background:#ede9fe;
+    color:#7c3aed;
+}
+
+.role.employee{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.task-badge{
+    background:#2563eb;
+    color:white;
+    padding:5px 12px;
+    border-radius:20px;
+}
+
+.icon-btn{
+    border:none;
+    cursor:pointer;
+    padding:10px;
+    margin-right:8px;
+    border-radius:8px;
+}
+
+.icon-btn.edit{
+    background:#facc15;
+}
+
+.icon-btn.delete{
+    background:#ef4444;
+    color:white;
+}
