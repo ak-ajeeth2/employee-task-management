@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 const api = axios.create({
@@ -8,10 +9,15 @@ const api = axios.create({
   },
 });
 
+let isRedirecting = false;
+
 // Attach JWT token automatically
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
+
+    // Track the token used for this request
+    config._sessionToken = token;
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -34,11 +40,28 @@ api.interceptors.response.use(
       requestUrl.includes("/auth/login") ||
       requestUrl.includes("/auth/register");
 
-    if (status === 401 && !isAuthRequest) {
+    const currentToken = localStorage.getItem("token");
+    const requestToken = error.config?._sessionToken;
+
+    if (
+      status === 401 &&
+      !isAuthRequest &&
+      currentToken &&
+      requestToken === currentToken &&
+      !isRedirecting
+    ) {
+      isRedirecting = true;
+
+      // Clear invalid authentication session
       localStorage.removeItem("token");
       localStorage.removeItem("user");
 
-      window.location.href = "/login";
+      // Redirect to login page
+      const basePath = import.meta.env.BASE_URL;
+
+      window.location.replace(
+        `${basePath.replace(/\/$/, "")}/login`
+      );
     }
 
     return Promise.reject(error);

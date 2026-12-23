@@ -24,10 +24,15 @@ const taskSchema = new mongoose.Schema(
       required: [true, "Employee assignment is required"],
     },
 
+    assignedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
     status: {
       type: String,
       enum: {
-        values: ["pending", "in-progress", "completed"],
+        values: ["pending", "in-progress", "completed", "on-hold"],
         message: "Invalid task status",
       },
       default: "pending",
@@ -36,16 +41,47 @@ const taskSchema = new mongoose.Schema(
     priority: {
       type: String,
       enum: {
-        values: ["low", "medium", "high"],
+        values: ["low", "medium", "high", "critical"],
         message: "Invalid task priority",
       },
       default: "medium",
+    },
+
+    startDate: {
+      type: Date,
     },
 
     dueDate: {
       type: Date,
       required: [true, "Due date is required"],
     },
+
+    notes: {
+      type: String,
+      trim: true,
+      maxlength: [1000, "Notes cannot exceed 1000 characters"],
+      default: "",
+    },
+
+    comments: [
+      {
+        user: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        text: {
+          type: String,
+          required: true,
+          trim: true,
+          maxlength: [1000, "Comment cannot exceed 1000 characters"],
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
   },
   {
     timestamps: true,

@@ -1,85 +1,536 @@
-.confirm-overlay{
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.45);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:9999;
+
+/* =====================================================
+   CONFIRMATION MODAL - OVERLAY
+===================================================== */
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.48);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    overflow-y: auto;
+
+    z-index: 9999;
+
+    animation: confirmFadeIn 0.2s ease;
 }
 
-.confirm-modal{
-    width:420px;
-    max-width:95%;
-    background:#fff;
-    border-radius:14px;
-    padding:30px;
-   text-align:center;
-    animation:popup .25s ease;
+/* =====================================================
+   MODAL CONTAINER
+===================================================== */
+
+.confirm-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 440px;
+
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+
+    margin: auto;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+
+    box-shadow:
+        0 10px 25px rgba(15, 23, 42, 0.1),
+        0 25px 60px rgba(15, 23, 42, 0.2);
+
+    text-align: left;
+
+    overflow: hidden;
+
+    animation: confirmScaleIn 0.25s ease;
 }
 
-@keyframes popup{
-
-from{
-transform:scale(.85);
-opacity:0;
+.confirm-modal:focus {
+    outline: none;
 }
 
-to{
-transform:scale(1);
-opacity:1;
+/* =====================================================
+   MODAL HEADER
+===================================================== */
+
+.confirm-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    flex-shrink: 0;
+
+    gap: 16px;
+
+    padding: 24px 24px 0;
 }
 
+/* =====================================================
+   DELETE ICON
+===================================================== */
+
+.confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 56px;
+    height: 56px;
+
+    margin: 0;
+
+    background: #fee2e2;
+    color: #dc2626;
+
+    border: 1px solid #fecaca;
+    border-radius: 15px;
+
+    font-size: 24px;
 }
 
-.confirm-icon{
-font-size:55px;
-margin-bottom:15px;
+/* =====================================================
+   CLOSE BUTTON
+===================================================== */
+
+.confirm-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    background: #f8fafc;
+    color: #64748b;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
-.confirm-modal h2{
-margin-bottom:10px;
+.confirm-close-btn:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #dc2626;
+
+    border-color: #fecaca;
 }
 
-.confirm-modal p{
-color:#666;
-line-height:1.6;
-margin-bottom:30px;
+.confirm-close-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
-.confirm-actions{
-display:flex;
-justify-content:center;
-gap:15px;
+/* =====================================================
+   MODAL BODY
+===================================================== */
 
+.confirm-modal-body {
+    min-height: 0;
+
+    padding: 20px 24px 24px;
+
+    overflow-y: auto;
 }
 
-.cancel-btn{
-padding:10px 22px;
-border:none;
-background:#e5e7eb;
-border-radius:8px;
-cursor:pointer;
-font-weight:600;
+/* =====================================================
+   TITLE
+===================================================== */
+
+.confirm-modal .confirm-title {
+    margin: 0 0 10px;
+
+    color: #0f172a;
+
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    letter-spacing: -0.4px;
+    text-align: left;
+
+    overflow-wrap: anywhere;
 }
 
-.cancel-btn:hover{
-background:#d1d5db;
+/* =====================================================
+   MESSAGE
+===================================================== */
 
+.confirm-modal .confirm-message {
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 14px;
+    line-height: 1.8;
+
+    text-align: left;
+
+    overflow-wrap: anywhere;
 }
 
-.delete-btn{
-padding:10px 22px;
-border:none;
-background:#ef4444;
-color:white;
-border-radius:8px;
-cursor:pointer;
-font-weight:600;
-transition:.25s;
+/* =====================================================
+   WARNING MESSAGE
+===================================================== */
+
+.confirm-warning {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    margin-top: 20px;
+    padding: 12px 14px;
+
+    background: #fff7ed;
+    color: #9a3412;
+
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
 }
 
-.delete-btn:hover{
-background:#dc2626;
+.confirm-warning svg {
+    flex-shrink: 0;
 
+    margin-top: 2px;
+
+    color: #d97706;
+
+    font-size: 15px;
+}
+
+/* =====================================================
+   MODAL FOOTER
+===================================================== */
+
+.confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+
+    gap: 12px;
+
+    padding: 18px 24px;
+
+    background: #f8fafc;
+
+    border-top: 1px solid #e2e8f0;
+}
+
+/* =====================================================
+   SHARED BUTTON STYLING
+===================================================== */
+
+.confirm-cancel-btn,
+.confirm-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 42px;
+
+    margin: 0;
+    padding: 10px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.confirm-cancel-btn svg,
+.confirm-delete-btn svg {
+    flex-shrink: 0;
+
+    font-size: 13px;
+}
+
+/* =====================================================
+   CANCEL BUTTON
+===================================================== */
+
+.confirm-cancel-btn {
+    min-width: 95px;
+
+    background: #ffffff;
+    color: #475569;
+
+    border-color: #dbe2ea;
+}
+
+.confirm-cancel-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    color: #0f172a;
+
+    border-color: #cbd5e1;
+}
+
+.confirm-cancel-btn:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   DELETE BUTTON
+===================================================== */
+
+.confirm-delete-btn {
+    min-width: 110px;
+
+    background: #dc2626;
+    color: #ffffff;
+
+    border-color: #dc2626;
+
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.18);
+}
+
+.confirm-delete-btn:hover:not(:disabled) {
+    background: #b91c1c;
+
+    border-color: #b91c1c;
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 6px 14px rgba(220, 38, 38, 0.25);
+}
+
+.confirm-delete-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+.confirm-delete-btn:disabled {
+    background: #fca5a5;
+    color: #7f1d1d;
+
+    border-color: #fca5a5;
+
+    cursor: not-allowed;
+
+    transform: none;
+    box-shadow: none;
+}
+
+/* =====================================================
+   LOADING SPINNER
+===================================================== */
+
+.confirm-spinner {
+    animation: confirmSpin 0.8s linear infinite;
+}
+
+/* =====================================================
+   KEYBOARD ACCESSIBILITY
+===================================================== */
+
+.confirm-close-btn:focus-visible,
+.confirm-cancel-btn:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.35);
+    outline-offset: 3px;
+}
+
+.confirm-delete-btn:focus-visible {
+    outline: 3px solid rgba(220, 38, 38, 0.35);
+    outline-offset: 3px;
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes confirmFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes confirmScaleIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes confirmSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =====================================================
+   RESPONSIVE - MOBILE
+===================================================== */
+
+@media (max-width: 576px) {
+
+    .confirm-overlay {
+        padding: 16px;
+    }
+
+    .confirm-modal {
+        max-width: 400px;
+
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+
+        border-radius: 16px;
+    }
+
+    .confirm-modal-header {
+        padding: 20px 20px 0;
+    }
+
+    .confirm-icon {
+        width: 50px;
+        height: 50px;
+
+        border-radius: 12px;
+
+        font-size: 22px;
+    }
+
+    .confirm-modal-body {
+        padding: 18px 20px 20px;
+    }
+
+    .confirm-modal .confirm-title {
+        font-size: 21px;
+    }
+
+    .confirm-modal .confirm-message {
+        font-size: 13px;
+    }
+
+    .confirm-warning {
+        margin-top: 16px;
+        padding: 11px 12px;
+    }
+
+    .confirm-actions {
+        padding: 16px 20px;
+
+        gap: 10px;
+    }
+
+    .confirm-cancel-btn,
+    .confirm-delete-btn {
+        flex: 1;
+
+        min-width: 0;
+        min-height: 44px;
+
+        padding: 10px 12px;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE - SMALL MOBILE
+===================================================== */
+
+@media (max-width: 340px) {
+
+    .confirm-overlay {
+        padding: 12px;
+    }
+
+    .confirm-modal-header {
+        padding: 16px 16px 0;
+    }
+
+    .confirm-modal-body {
+        padding: 16px;
+    }
+
+    .confirm-actions {
+        flex-wrap: wrap;
+
+        padding: 14px 16px;
+    }
+
+    .confirm-cancel-btn,
+    .confirm-delete-btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* =====================================================
+   REDUCED MOTION ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .confirm-overlay,
+    .confirm-modal,
+    .confirm-spinner {
+        animation: none;
+    }
+
+    .confirm-close-btn,
+    .confirm-cancel-btn,
+    .confirm-delete-btn {
+        transition: none;
+    }
+
+    .confirm-delete-btn:hover:not(:disabled),
+    .confirm-delete-btn:active:not(:disabled) {
+        transform: none;
+    }
 }

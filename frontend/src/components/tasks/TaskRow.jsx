@@ -1,144 +1,327 @@
-import React from "react";
+
+import { memo } from "react";
+
 import {
   FaEdit,
   FaTrash,
   FaClock,
   FaCheckCircle,
+  FaEye,
+  FaPauseCircle,
+  FaFlag,
+  FaCalendarAlt,
+  FaUser,
 } from "react-icons/fa";
+
 import { MdPendingActions } from "react-icons/md";
 import useAuth from "../../hooks/useAuth";
 
-function TaskRow({ task, onEdit, onDelete }) {
+// ==========================================
+// Status Configuration
+// ==========================================
+
+const STATUS_CONFIG = {
+  pending: {
+    label: "Pending",
+    className: "pending",
+    icon: MdPendingActions,
+  },
+
+  "in-progress": {
+    label: "In Progress",
+    className: "progress",
+    icon: FaClock,
+  },
+
+  completed: {
+    label: "Completed",
+    className: "completed",
+    icon: FaCheckCircle,
+  },
+
+  "on-hold": {
+    label: "On Hold",
+    className: "on-hold",
+    icon: FaPauseCircle,
+  },
+};
+
+// ==========================================
+// Priority Configuration
+// ==========================================
+
+const PRIORITY_CONFIG = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  critical: "Critical",
+};
+
+// ==========================================
+// Employee Avatar Colors
+// ==========================================
+
+const AVATAR_COLORS = [
+  "#4f46e5",
+  "#2563eb",
+  "#9333ea",
+  "#0d9488",
+  "#db2777",
+  "#d97706",
+];
+
+// Generate employee initials
+function getInitials(name) {
+  if (!name?.trim()) return "";
+
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("")
+    .toUpperCase();
+}
+
+// Generate consistent avatar color
+function getAvatarColor(name = "") {
+  let hash = 0;
+
+  for (let index = 0; index < name.length; index++) {
+    hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
+  }
+
+  return AVATAR_COLORS[
+    hash % AVATAR_COLORS.length
+  ];
+}
+
+// ==========================================
+// Task Row Component
+// ==========================================
+
+function TaskRow({
+  task,
+  onView,
+  onEdit,
+  onDelete,
+}) {
   const { user } = useAuth();
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case "pending":
-        return (
-          <span className="status-badge pending">
-            <MdPendingActions />
-            Pending
-          </span>
-        );
+  const canManageTasks = [
+    "admin",
+    "manager",
+  ].includes(user?.role);
 
-      case "in-progress":
-        return (
-          <span className="status-badge progress">
-            <FaClock />
-            In Progress
-          </span>
-        );
+  const taskTitle = task.title || "Untitled Task";
 
-      case "completed":
-        return (
-          <span className="status-badge completed">
-            <FaCheckCircle />
-            Completed
-          </span>
-        );
+  const employeeName =
+    task.assignedTo?.name?.trim() || "";
 
-      default:
-        return (
-          <span className="status-badge">
-            {status || "-"}
-          </span>
-        );
+  const employeeInitials =
+    getInitials(employeeName);
+
+  const avatarColor =
+    getAvatarColor(employeeName);
+
+  // ==========================================
+  // Status Badge
+  // ==========================================
+
+  const renderStatusBadge = (status) => {
+    const config = STATUS_CONFIG[status];
+
+    if (!config) {
+      return (
+        <span className="task-status-badge">
+          {status || "-"}
+        </span>
+      );
     }
+
+    const StatusIcon = config.icon;
+
+    return (
+      <span
+        className={`task-status-badge ${config.className}`}
+      >
+        <StatusIcon aria-hidden="true" />
+
+        <span>{config.label}</span>
+      </span>
+    );
   };
 
-  const getPriorityBadge = (priority) => {
-    switch (priority) {
-      case "high":
-        return (
-          <span className="priority high">
-            High
-          </span>
-        );
+  // ==========================================
+  // Priority Badge
+  // ==========================================
 
-      case "medium":
-        return (
-          <span className="priority medium">
-            Medium
-          </span>
-        );
+  const renderPriorityBadge = (priority) => {
+    const label = PRIORITY_CONFIG[priority];
 
-      case "low":
-        return (
-          <span className="priority low">
-            Low
-          </span>
-        );
+    return (
+      <span
+        className={`task-priority-badge ${
+          label ? priority : ""
+        }`}
+      >
+        <FaFlag aria-hidden="true" />
 
-      default:
-        return (
-          <span className="priority">
-            {priority || "-"}
-          </span>
-        );
-    }
+        <span>{label || priority || "-"}</span>
+      </span>
+    );
   };
 
-  const formattedDueDate = task.dueDate
-    ? new Date(task.dueDate).toLocaleDateString("en-IN", {
+  // ==========================================
+  // Due Date
+  // ==========================================
+
+  const dueDate = task.dueDate
+    ? new Date(task.dueDate)
+    : null;
+
+  const hasValidDueDate =
+    dueDate !== null &&
+    !Number.isNaN(dueDate.getTime());
+
+  const formattedDueDate = hasValidDueDate
+    ? dueDate.toLocaleDateString("en-IN", {
         day: "2-digit",
         month: "short",
         year: "numeric",
       })
     : "-";
 
+  const today = new Date();
+
+  today.setHours(0, 0, 0, 0);
+
+  const isOverdue =
+    hasValidDueDate &&
+    dueDate.getTime() < today.getTime() &&
+    task.status !== "completed";
+
+  // ==========================================
+  // Render
+  // ==========================================
+
   return (
-    <tr>
-      {/* Title */}
-      <td>{task.title || "-"}</td>
+    <tr className="task-table-row">
+
+      {/* Task Title */}
+      <td className="task-title-cell">
+        <div className="task-title-content">
+          <span
+            className="task-name"
+            title={taskTitle}
+          >
+            {taskTitle}
+          </span>
+        </div>
+      </td>
 
       {/* Assigned Employee */}
-      <td>
-        {task.assignedTo?.name || "Unassigned"}
+      <td className="task-assignee-cell">
+        <div className="task-assignee">
+
+          <div
+            className="task-assignee-avatar"
+            style={{
+              "--avatar-color": avatarColor,
+            }}
+            aria-hidden="true"
+          >
+            {employeeInitials || <FaUser />}
+          </div>
+
+          <span
+            className="task-assignee-name"
+            title={employeeName || "Unassigned"}
+          >
+            {employeeName || "Unassigned"}
+          </span>
+        </div>
       </td>
 
       {/* Priority */}
-      <td>
-        {getPriorityBadge(task.priority)}
+      <td className="task-priority-cell">
+        {renderPriorityBadge(task.priority)}
       </td>
 
       {/* Status */}
-      <td>
-        {getStatusBadge(task.status)}
+      <td className="task-status-cell">
+        {renderStatusBadge(task.status)}
       </td>
 
       {/* Due Date */}
-      <td>
-        {formattedDueDate}
+      <td className="task-date-cell">
+        <div
+          className={`task-due-date ${
+            isOverdue ? "overdue" : ""
+          }`}
+        >
+          <div className="task-date-content">
+            <FaCalendarAlt aria-hidden="true" />
+
+            <span>{formattedDueDate}</span>
+          </div>
+
+          {isOverdue && (
+            <span className="task-overdue-label">
+              Overdue
+            </span>
+          )}
+        </div>
       </td>
 
       {/* Actions */}
-      <td>
-        {user?.role === "admin" && (
-          <div className="action-buttons">
-            <button
-              type="button"
-              className="edit-btn"
-              onClick={() => onEdit(task)}
-              aria-label={`Edit task ${task.title}`}
-              title="Edit task"
-            >
-              <FaEdit />
-            </button>
+      <td className="task-actions-cell">
+        <div className="task-action-buttons">
 
+          {/* View Task */}
+          {typeof onView === "function" && (
             <button
               type="button"
-              className="delete-btn"
-              onClick={() => onDelete(task._id)}
-              aria-label={`Delete task ${task.title}`}
-              title="Delete task"
+              className="task-action-btn task-view-btn"
+              onClick={() => onView(task)}
+              aria-label={`View task ${taskTitle}`}
+              title="View task details"
             >
-              <FaTrash />
+              <FaEye aria-hidden="true" />
             </button>
-          </div>
-        )}
+          )}
+
+          {/* Edit Task */}
+          {canManageTasks &&
+            typeof onEdit === "function" && (
+              <button
+                type="button"
+                className="task-action-btn task-edit-btn"
+                onClick={() => onEdit(task)}
+                aria-label={`Edit task ${taskTitle}`}
+                title="Edit task"
+              >
+                <FaEdit aria-hidden="true" />
+              </button>
+            )}
+
+          {/* Delete Task */}
+          {canManageTasks &&
+            typeof onDelete === "function" && (
+              <button
+                type="button"
+                className="task-action-btn task-delete-btn"
+                onClick={() => onDelete(task._id)}
+                aria-label={`Delete task ${taskTitle}`}
+                title="Delete task"
+              >
+                <FaTrash aria-hidden="true" />
+              </button>
+            )}
+        </div>
       </td>
     </tr>
   );
 }
 
-export default React.memo(TaskRow);
+export default memo(TaskRow);

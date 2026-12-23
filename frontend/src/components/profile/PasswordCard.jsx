@@ -1,124 +1,446 @@
+
 import { useState } from "react";
+
+import {
+  FaLock,
+  FaEye,
+  FaEyeSlash,
+  FaShieldAlt,
+  FaCheckCircle,
+  FaRegCircle,
+} from "react-icons/fa";
+
 import { changePassword } from "../../services/userService";
 import { toast } from "react-toastify";
-import { FaLock } from "react-icons/fa";
+import Button from "../common/Button";
 
-function PasswordCard(){
-    const [showPassword, setShowPassword] = useState(false);
-const [loading, setLoading] = useState(false);
-const [form,setForm]=useState({
+// ==========================================
+// INITIAL FORM
+// ==========================================
 
-currentPassword:"",
-newPassword:"",
-confirmPassword:""
+const initialForm = {
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};
 
-});
+const initialVisibility = {
+  currentPassword: false,
+  newPassword: false,
+  confirmPassword: false,
+};
 
-const handleChange=(e)=>{
+// ==========================================
+// PASSWORD FIELD CONFIGURATION
+// ==========================================
 
-setForm({
+const passwordFields = [
+  {
+    id: "current-password",
+    name: "currentPassword",
+    label: "Current Password",
+    placeholder: "Enter current password",
+    autoComplete: "current-password",
+  },
+  {
+    id: "new-password",
+    name: "newPassword",
+    label: "New Password",
+    placeholder: "Enter new password",
+    autoComplete: "new-password",
+    minLength: 8,
+    maxLength: 50,
+  },
+  {
+    id: "confirm-password",
+    name: "confirmPassword",
+    label: "Confirm Password",
+    placeholder: "Confirm new password",
+    autoComplete: "new-password",
+    minLength: 8,
+    maxLength: 50,
+  },
+];
 
-...form,
+// ==========================================
+// PASSWORD CARD
+// ==========================================
 
-[e.target.name]:e.target.value
+function PasswordCard() {
+  const [form, setForm] = useState({
+    ...initialForm,
+  });
 
-})
+  const [showPassword, setShowPassword] = useState({
+    ...initialVisibility,
+  });
 
-}
+  const [loading, setLoading] = useState(false);
 
-const handleSubmit=async(e)=>{
+  // ==========================================
+  // LIVE PASSWORD VALIDATION
+  // ==========================================
 
-e.preventDefault();
+  const hasValidLength =
+    form.newPassword.length >= 8 &&
+    form.newPassword.length <= 50;
 
-if (
-  !form.currentPassword ||
-  !form.newPassword ||
-  !form.confirmPassword
-) {
-  return toast.error("Please fill all fields");
-} 
+  const hasValidByteLength =
+    new TextEncoder().encode(form.newPassword)
+      .length <= 72;
 
-if(form.newPassword!==form.confirmPassword){
-
-return toast.error("Passwords do not match");
-
-}
-if (form.newPassword.length < 6) {
-  return toast.error(
-    "Password must be at least 6 characters"
+  const isDifferentPassword = Boolean(
+    form.currentPassword &&
+    form.newPassword &&
+    form.currentPassword !== form.newPassword
   );
-} 
-if (
-  form.currentPassword === form.newPassword
-) {
-  return toast.error(
-    "New password must be different from current password"
+
+  const passwordsMatch = Boolean(
+    form.newPassword &&
+    form.confirmPassword &&
+    form.newPassword === form.confirmPassword
   );
-}
- setLoading(true);
 
-try{
+  const canSubmit = Boolean(
+    form.currentPassword &&
+    hasValidLength &&
+    hasValidByteLength &&
+    isDifferentPassword &&
+    passwordsMatch
+  );
 
-const data=await changePassword({
+  const passwordRequirements = [
+    {
+      label: "Between 8 and 50 characters",
+      valid: hasValidLength,
+    },
+    {
+      label: "Maximum of 72 bytes",
+      valid: Boolean(
+        form.newPassword && hasValidByteLength
+      ),
+    },
+    {
+      label: "Different from current password",
+      valid: isDifferentPassword,
+    },
+    {
+      label: "New and confirm passwords match",
+      valid: passwordsMatch,
+    },
+  ];
 
-currentPassword:form.currentPassword,
+  // ==========================================
+  // HANDLE INPUT CHANGES
+  // ==========================================
 
-newPassword:form.newPassword
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-});
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-toast.success(data.message);
+  // ==========================================
+  // TOGGLE PASSWORD VISIBILITY
+  // ==========================================
 
-setForm({
+  const togglePassword = (field) => {
+    setShowPassword((prev) => ({
+      ...prev,
+      [field]: !prev[field],
+    }));
+  };
 
-currentPassword:"",
-newPassword:"",
-confirmPassword:""
+  // ==========================================
+  // CHANGE PASSWORD
+  // ==========================================
 
-});
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-} catch (error) {
-    toast.error(
-      error.response?.data?.message ||
-      "Failed to change password"
-    );
-  } finally {
-    setLoading(false);
-  }
-}
+    if (loading) return;
 
-return(
+    // Required fields validation
 
-    <div className="profile-card">
+    if (
+      !form.currentPassword ||
+      !form.newPassword ||
+      !form.confirmPassword
+    ) {
+      return toast.error("Please fill all fields");
+    }
 
-        <h2><FaLock /> Change Password</h2>
+    // Confirm password validation
 
-        <form onSubmit={handleSubmit}>
-        <label>Current Password</label>
-        <input type={showPassword ? "text" : "password"}
-        name="currentPassword" placeholder="Current Password"
-        value={form.currentPassword} onChange={handleChange} />
+    if (!passwordsMatch) {
+      return toast.error("Passwords do not match");
+    }
 
-        <label>New Password</label>
-        <input type={showPassword ? "text" : "password"}
-        name="newPassword" placeholder="New Password"
-        value={form.newPassword}onChange={handleChange}  />
+    // Password length validation
 
-        <label>Confirm Password</label>
-        <input type={showPassword ? "text" : "password"}
-        name="confirmPassword" placeholder="Confirm Password" 
-        value={form.confirmPassword} onChange={handleChange}/>
+    if (!hasValidLength || !hasValidByteLength) {
+      return toast.error(
+        "Password must be between 8 and 50 characters and at most 72 bytes"
+      );
+    }
 
-        <button  type="submit" disabled={loading}>33
-        {loading ? "Changing..." : "Change Password"}
-        </button>
+    // Prevent using the same password
 
-        </form>
+    if (!isDifferentPassword) {
+      return toast.error(
+        "New password must be different from current password"
+      );
+    }
 
-    </div>
+    setLoading(true);
 
-)
+    try {
+      const data = await changePassword({
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
+      });
 
+      toast.success(
+        data.message ||
+          "Password changed successfully"
+      );
+
+      // Reset form after successful update
+
+      setForm({ ...initialForm });
+
+      setShowPassword({
+        ...initialVisibility,
+      });
+
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to change password"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ==========================================
+  // RENDER PASSWORD CARD
+  // ==========================================
+
+  return (
+    <section
+      className="profile-card profile-password-card"
+      aria-labelledby="profile-password-title"
+    >
+
+      {/* CARD HEADER */}
+
+      <header className="profile-card-header">
+
+        <div className="profile-card-header-icon">
+          <FaLock aria-hidden="true" />
+        </div>
+
+        <div className="profile-card-heading">
+
+          <h2 id="profile-password-title">
+            Change Password
+          </h2>
+
+          <p>
+            Manage your password and account security.
+          </p>
+
+        </div>
+
+      </header>
+
+      {/* PASSWORD FORM */}
+
+      <form
+        className="profile-form"
+        onSubmit={handleSubmit}
+        aria-busy={loading}
+      >
+
+        <div className="profile-form-body">
+
+          {/* PASSWORD FIELDS */}
+
+          <section className="profile-form-section">
+
+            {passwordFields.map((field) => (
+              <div
+                className="profile-form-group"
+                key={field.name}
+              >
+
+                <label htmlFor={field.id}>
+                  {field.label}
+
+                  <span className="profile-required">
+                    *
+                  </span>
+                </label>
+
+                <div className="profile-input-wrapper">
+
+                  <FaLock
+                    className="profile-input-icon"
+                    aria-hidden="true"
+                  />
+
+                  <input
+                    id={field.id}
+                    type={
+                      showPassword[field.name]
+                        ? "text"
+                        : "password"
+                    }
+                    name={field.name}
+                    className="profile-form-input profile-password-input"
+                    placeholder={field.placeholder}
+                    value={form[field.name]}
+                    onChange={handleChange}
+                    autoComplete={field.autoComplete}
+                    minLength={field.minLength}
+                    maxLength={field.maxLength}
+                    aria-describedby={
+                      field.name === "currentPassword"
+                        ? undefined
+                        : "profile-password-requirements"
+                    }
+                    disabled={loading}
+                    required
+                  />
+
+                  {/* PASSWORD VISIBILITY */}
+
+                  <button
+                    type="button"
+                    className="profile-password-toggle"
+                    onClick={() =>
+                      togglePassword(field.name)
+                    }
+                    aria-label={`${
+                      showPassword[field.name]
+                        ? "Hide"
+                        : "Show"
+                    } ${field.label.toLowerCase()}`}
+                    title={
+                      showPassword[field.name]
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    disabled={loading}
+                  >
+
+                    {showPassword[field.name] ? (
+                      <FaEyeSlash aria-hidden="true" />
+                    ) : (
+                      <FaEye aria-hidden="true" />
+                    )}
+
+                  </button>
+
+                </div>
+
+              </div>
+            ))}
+
+          </section>
+
+          {/* PASSWORD REQUIREMENTS */}
+
+          <section
+            id="profile-password-requirements"
+            className="profile-password-requirements"
+            aria-labelledby="password-requirements-title"
+          >
+
+            <h3 id="password-requirements-title">
+              Password Requirements
+            </h3>
+
+            <ul className="profile-password-checklist">
+
+              {passwordRequirements.map((requirement) => (
+                <li
+                  key={requirement.label}
+                  className={`profile-password-rule ${
+                    requirement.valid
+                      ? "valid"
+                      : "pending"
+                  }`}
+                >
+
+                  {requirement.valid ? (
+                    <FaCheckCircle aria-hidden="true" />
+                  ) : (
+                    <FaRegCircle aria-hidden="true" />
+                  )}
+
+                  <span>{requirement.label}</span>
+
+                  <span className="tf-sr-only">
+                    {requirement.valid
+                      ? " — Met"
+                      : " — Not met"}
+                  </span>
+
+                </li>
+              ))}
+
+            </ul>
+
+          </section>
+
+          {/* SECURITY INFORMATION */}
+
+          <div className="profile-security-note">
+
+            <FaShieldAlt aria-hidden="true" />
+
+            <div>
+
+              <h4>Keep your account secure</h4>
+
+              <p>
+                Use a unique password and avoid
+                sharing it with others.
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+       {/* FORM FOOTER */}
+
+        <footer className="profile-form-footer profile-password-footer">
+
+          <Button
+            type="submit"
+            variant="primary"
+            className="profile-submit-btn"
+            icon={<FaShieldAlt />}
+            loading={loading}
+            loadingText="Updating..."
+            disabled={!canSubmit}
+          >
+            Update Password
+          </Button>
+
+        </footer>
+
+      </form>
+
+    </section>
+  );
 }
 
 export default PasswordCard;

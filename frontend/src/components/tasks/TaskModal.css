@@ -1,192 +1,559 @@
-/* ================================
-   Modal Overlay
-================================ */
 
-.modal-overlay {
+/* ==========================================
+   Task Modal Design System
+========================================== */
+
+.task-modal-overlay {
+  --task-modal-primary: #4f46e5;
+  --task-modal-text: #0f172a;
+  --task-modal-muted: #64748b;
+  --task-modal-border: #e2e8f0;
+  --task-modal-surface: #ffffff;
+
   position: fixed;
   inset: 0;
-  z-index: 999;
+  z-index: 1500;
 
   display: flex;
-  justify-content: center;
   align-items: center;
-
-  padding: 20px;
-
-  background: rgba(0, 0, 0, 0.55);
-
-  overflow-y: auto;
-}
-
-
-/* ================================
-   Modal Content
-================================ */
-
-.modal-content {
-  position: relative;
-
-  width: 100%;
-  max-width: 700px;
-
-  max-height: calc(100vh - 40px);
-
-  background: #ffffff;
-
-  border-radius: 16px;
+  justify-content: center;
 
   padding: 24px;
 
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+  background: rgba(15, 23, 42, 0.55);
 
-  overflow-y: auto;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 
-  animation: modalFade 0.25s ease;
+  overflow: hidden;
+
+  animation: taskOverlayFade 0.2s ease-out;
 }
 
 
-/* ================================
-   Modal Header
-================================ */
+/* ==========================================
+   Modal Content
+========================================== */
 
-.modal-header {
+.task-modal-content {
   position: relative;
 
   display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+
+  background: var(--task-modal-surface);
+
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 20px;
+
+  box-shadow:
+    0 25px 60px rgba(15, 23, 42, 0.22),
+    0 8px 20px rgba(15, 23, 42, 0.08);
+
+  overflow: hidden;
+
+  animation: taskModalEnter 0.28s
+    cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.task-modal-content:focus {
+  outline: none;
+}
+
+
+/* ==========================================
+   Modal Header
+========================================== */
+
+.task-modal-header {
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
 
-  margin-bottom: 20px;
+  flex-shrink: 0;
+
+  gap: 16px;
+
+  padding: 22px 26px;
+
+  background: #ffffff;
+
+  border-bottom: 1px solid var(--task-modal-border);
+}
+
+.task-modal-heading {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+
+  min-width: 0;
+
+  gap: 14px;
 }
 
 
-/* ================================
-   Modal Title
-================================ */
+/* ==========================================
+   Modal Header Icon
+========================================== */
 
-.modal-title {
-  margin: 0;
-
-  font-size: 1.6rem;
-  font-weight: 700;
-
-  text-align: center;
-}
-
-
-/* ================================
-   Close Button
-================================ */
-
-.close-btn {
-  position: absolute;
-
-  top: 0;
-  right: 0;
-
-  width: 36px;
-  height: 36px;
-
+.task-modal-header-icon {
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border: none;
-  border-radius: 50%;
+  flex-shrink: 0;
 
-  background: transparent;
+  width: 48px;
+  height: 48px;
 
-  font-size: 20px;
+  border-radius: 14px;
+
+  background: #eef2ff;
+
+  color: var(--task-modal-primary);
+
+  font-size: 21px;
+}
+
+.task-modal-heading-text {
+  flex: 1;
+  min-width: 0;
+}
+
+
+/* ==========================================
+   Modal Title and Subtitle
+========================================== */
+
+.task-modal-title {
+  margin: 0;
+
+  color: var(--task-modal-text);
+
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+
+  letter-spacing: -0.5px;
+
+  text-align: left;
+
+  overflow-wrap: anywhere;
+}
+
+.task-modal-subtitle {
+  margin: 5px 0 0;
+
+  color: var(--task-modal-muted);
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  text-align: left;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   Close Button
+========================================== */
+
+.task-modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 38px;
+  height: 38px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  background: #f1f5f9;
+
+  color: #64748b;
+
+  font-size: 16px;
 
   cursor: pointer;
 
   transition:
     background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
     transform 0.2s ease;
 }
 
-.close-btn:hover {
-  background: #f1f5f9;
+.task-modal-close-btn:hover {
+  background: #fee2e2;
+
+  color: #dc2626;
+
+  border-color: #fecaca;
+
   transform: scale(1.05);
 }
 
-.close-btn:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.task-modal-close-btn:active {
+  transform: scale(0.95);
+}
+
+.task-modal-close-btn:focus-visible {
+  outline: 2px solid var(--task-modal-primary);
+  outline-offset: 3px;
 }
 
 
-/* ================================
-   Modal Animation
-================================ */
+/* ==========================================
+   Modal Body
+========================================== */
 
-@keyframes modalFade {
+.task-modal-body {
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+
+/* ==========================================
+   Custom Scrollbar
+========================================== */
+
+.task-modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.task-modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.task-modal-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+
+  border-radius: 20px;
+}
+
+.task-modal-body::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* ==========================================
+   Task Form Layout
+========================================== */
+
+.task-modal-body > .task-form {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 0;
+
+  box-shadow: none;
+}
+
+.task-modal-body .task-form-body {
+  padding: 24px 26px;
+}
+
+
+/* ==========================================
+   Sticky Form Footer
+========================================== */
+
+.task-modal-body .task-form-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  padding: 16px 26px;
+
+  background: #f8fafc;
+
+  border-top: 1px solid var(--task-modal-border);
+
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.03);
+}
+
+.task-modal-body .task-form-required-info {
+  margin: 0;
+
+  color: var(--task-modal-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ==========================================
+   Task Details Layout
+========================================== */
+
+.task-modal-body > .task-details {
+  width: 100%;
+  min-width: 0;
+
+  padding: 24px 26px;
+}
+
+.task-modal-body > .task-details-loading {
+  padding: 24px 26px;
+}
+
+
+/* ==========================================
+   Modal Animations
+========================================== */
+
+@keyframes taskOverlayFade {
   from {
     opacity: 0;
-    transform: scale(0.95);
   }
 
   to {
     opacity: 1;
-    transform: scale(1);
+  }
+}
+
+@keyframes taskModalEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(18px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
   }
 }
 
 
-/* ================================
-   Tablet
-================================ */
+/* ==========================================
+   Tablet Responsive
+========================================== */
 
 @media (max-width: 768px) {
-  .modal-overlay {
-    align-items: flex-start;
-
-    padding: 20px 15px;
+  .task-modal-overlay {
+    padding: 16px;
   }
 
-  .modal-content {
+  .task-modal-content {
     max-width: 100%;
 
-    margin-top: 20px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
 
-    padding: 20px;
-
-    border-radius: 14px;
+    border-radius: 16px;
   }
 
-  .modal-title {
-    font-size: 1.4rem;
-  }
-}
-
-
-/* ================================
-   Mobile
-================================ */
-
-@media (max-width: 480px) {
-  .modal-overlay {
-    padding: 10px;
+  .task-modal-header {
+    padding: 18px 20px;
   }
 
-  .modal-content {
-    width: 100%;
+  .task-modal-title {
+    font-size: 20px;
+  }
 
-    max-height: calc(100vh - 20px);
+  .task-modal-header-icon {
+    width: 44px;
+    height: 44px;
 
-    padding: 18px;
+    font-size: 19px;
 
     border-radius: 12px;
   }
 
-  .modal-title {
-    font-size: 1.25rem;
+  .task-modal-body .task-form-body,
+  .task-modal-body > .task-details,
+  .task-modal-body > .task-details-loading {
+    padding: 20px;
   }
 
-  .close-btn {
-    width: 32px;
-    height: 32px;
+  .task-modal-body .task-form-footer {
+    padding: 14px 20px;
+  }
+}
 
+
+/* ==========================================
+   Mobile Responsive
+========================================== */
+
+@media (max-width: 480px) {
+  .task-modal-overlay {
+    padding: 10px;
+  }
+
+  .task-modal-content {
+    width: 100%;
+
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+
+    border-radius: 14px;
+  }
+
+  .task-modal-header {
+    gap: 10px;
+
+    padding: 16px;
+  }
+
+  .task-modal-heading {
+    gap: 10px;
+  }
+
+  .task-modal-header-icon {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 10px;
+
+    font-size: 17px;
+  }
+
+  .task-modal-title {
     font-size: 18px;
+
+    letter-spacing: -0.3px;
+  }
+
+  .task-modal-subtitle {
+    margin-top: 4px;
+
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .task-modal-close-btn {
+    width: 34px;
+    height: 34px;
+
+    font-size: 14px;
+
+    border-radius: 8px;
+  }
+
+  .task-modal-body .task-form-body,
+  .task-modal-body > .task-details,
+  .task-modal-body > .task-details-loading {
+    padding: 16px;
+  }
+
+  .task-modal-body .task-form-footer {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 10px;
+
+    padding: 12px 16px;
+  }
+
+  .task-modal-body .task-form-required-info {
+    font-size: 11px;
+  }
+
+  .task-modal-body .task-form-submit-btn {
+    width: 100%;
+  }
+}
+
+
+/* ==========================================
+   Small Mobile Devices
+========================================== */
+
+@media (max-width: 360px) {
+  .task-modal-overlay {
+    padding: 6px;
+  }
+
+  .task-modal-content {
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - 12px);
+
+    border-radius: 12px;
+  }
+
+  .task-modal-header {
+    padding: 12px;
+  }
+
+  .task-modal-header-icon {
+    width: 34px;
+    height: 34px;
+
+    font-size: 15px;
+  }
+
+  .task-modal-title {
+    font-size: 16px;
+  }
+
+  .task-modal-body .task-form-body,
+  .task-modal-body > .task-details,
+  .task-modal-body > .task-details-loading {
+    padding: 12px;
+  }
+}
+
+
+/* ==========================================
+   Reduced Motion Accessibility
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .task-modal-overlay,
+  .task-modal-content {
+    animation: none;
+  }
+
+  .task-modal-close-btn {
+    transition: none;
+  }
+
+  .task-modal-close-btn:hover,
+  .task-modal-close-btn:active {
+    transform: none;
   }
 }

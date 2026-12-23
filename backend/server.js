@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -17,18 +18,41 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // ===============================
+// CORS Configuration
+// ===============================
+
+const allowedOrigins = [
+  ...(process.env.NODE_ENV !== "production"
+    ? [
+        "http://localhost:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:4173",
+      ]
+    : []),
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(null, false);
+    },
+  })
+);
+
+// ===============================
 // Middleware
 // ===============================
 
-app.use(cors());
-
 app.use(express.json());
-
-// ===============================
-// Database
-// ===============================
-
-connectDB();
 
 // ===============================
 // Routes
@@ -41,7 +65,7 @@ app.use("/api/task", taskRoutes);
 app.use("/api/users", userRoutes);
 
 // ===============================
-// Test Route
+// Health Check Route
 // ===============================
 
 app.get("/", (req, res) => {
@@ -78,6 +102,17 @@ app.use((req, res) => {
 // Start Server
 // ===============================
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error.name);
+    process.exit(1);
+  }
+};
+
+startServer();

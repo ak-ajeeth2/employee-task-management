@@ -1,67 +1,163 @@
-import React from 'react'
-import useAuth from '../../hooks/useAuth';
-import { NavLink, useNavigate } from 'react-router-dom';
-import {FaHome, FaUsers, FaTasks, FaUser, FaClipboardList , FaSignOutAlt} from 'react-icons/fa'
 
-function Sidebar() { 
-    const {user, logout } = useAuth();
-    const navigate = useNavigate();
+import useAuth from "../../hooks/useAuth";
+import { NavLink } from "react-router-dom";
 
-    const handleLogout = () =>{
-        logout();
-        navigate("/login");
-    };
+import {
+  FaHome,
+  FaUsers,
+  FaTasks,
+  FaUser,
+  FaClipboardList,
+  FaClipboardCheck,
+  FaTimes,
+  FaLayerGroup,
+} from "react-icons/fa";
 
+function Sidebar({
+  isCollapsed,
+  isMobileOpen,
+  onCloseMobileMenu,
+}) {
+  const { user } = useAuth();
+
+  // Role-based navigation
+  const menuItems = [
+    {
+      label: "Dashboard",
+      path: "/",
+      icon: FaHome,
+      roles: ["admin", "manager", "employee"],
+    },
+    {
+      label: "Tasks",
+      path: "/tasks",
+      icon: FaTasks,
+      roles: ["admin", "manager"],
+    },
+    {
+      label: "Employees",
+      path: "/employees",
+      icon: FaUsers,
+      roles: ["admin"],
+    },
+    {
+      label: "My Tasks",
+      path: "/my-tasks",
+      icon: FaClipboardList,
+      roles: ["employee"],
+    },
+    {
+      label: "Profile",
+      path: "/profile",
+      icon: FaUser,
+      roles: ["admin", "manager", "employee"],
+    },
+  ];
+
+  const visibleMenuItems = menuItems.filter((item) =>
+    item.roles.includes(user?.role)
+  );
 
   return (
-     <div className="sidebar">
+    <aside
+      id="app-sidebar"
+      className={`sidebar ${
+        isCollapsed ? "collapsed" : ""
+      } ${isMobileOpen ? "mobile-open" : ""}`}
+    >
+      {/* Sidebar Brand */}
+      <div className="sidebar-header">
+        <NavLink
+          to="/"
+          className="sidebar-brand"
+          onClick={onCloseMobileMenu}
+          aria-label="TaskFlow Dashboard"
+        >
+          <div className="sidebar-logo-icon">
+            <FaClipboardCheck aria-hidden="true" />
+          </div>
 
-      <h2 className="logo">
-        📋 TaskFlow
-      </h2>
+          <div className="sidebar-brand-text">
+            <p className="sidebar-brand-title">
+              TaskFlow
+            </p>
 
-      <nav aria-label="Sidebar Navigation">
-
-        <NavLink to="/">
-          <FaHome />
-          Dashboard
+            <span>Team Workspace</span>
+          </div>
         </NavLink>
 
-        
-        {user?.role === "admin" && (
-          <>
-              <NavLink to="/tasks">
-                <FaTasks />
-                Tasks
-              </NavLink> 
-              <NavLink to="/employees">
-                <FaUsers />
-                Employees
-              </NavLink>
-          </>
-        )}
+        {/* Mobile Close Button */}
+        <button
+          type="button"
+          className="sidebar-mobile-close"
+          onClick={onCloseMobileMenu}
+          aria-label="Close navigation"
+        >
+          <FaTimes aria-hidden="true" />
+        </button>
+      </div>
 
-        {user?.role === "employee" && (
-            <NavLink to="/my-tasks">
-            <FaClipboardList />
-              My Tasks
-            </NavLink>
-          )}
+      {/* Navigation */}
+      <div className="sidebar-navigation">
+        <p className="sidebar-section-label">
+          WORKSPACE
+        </p>
 
-        <NavLink to="/profile">
-          <FaUser />
-          Profile
+        <nav
+          className="sidebar-menu"
+          aria-label="Sidebar Navigation"
+        >
+          {visibleMenuItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
+                className={({ isActive }) =>
+                  `sidebar-link ${
+                    isActive ? "active" : ""
+                  }`
+                }
+                onClick={onCloseMobileMenu}
+                title={
+                  isCollapsed
+                    ? item.label
+                    : undefined
+                }
+                aria-label={item.label}
+              >
+                <Icon
+                  className="sidebar-link-icon"
+                  aria-hidden="true"
+                />
+
+                <span className="sidebar-link-text">
+                  {item.label}
+                </span>
         </NavLink>
-
+            );
+          })}
       </nav>
+      </div>
 
-      <button className="logout-btn" onClick={handleLogout}>
-        <FaSignOutAlt />
-        Logout
-      </button>
+      {/* Sidebar Footer */}
+      <div className="sidebar-footer">
+        <div className="sidebar-footer-icon">
+          <FaLayerGroup aria-hidden="true" />
+        </div>
 
+        <div className="sidebar-footer-text">
+          <div className="sidebar-footer-title">
+            TaskFlow Workspace
+          </div>
+
+          <p>Employee Management</p>
     </div>
-  )
+      </div>
+    </aside>
+  );
 }
 
 export default Sidebar;

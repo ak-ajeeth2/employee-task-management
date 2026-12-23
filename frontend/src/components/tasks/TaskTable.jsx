@@ -1,29 +1,55 @@
-import React from "react";
+
+import { memo } from "react";
 import TaskRow from "./TaskRow";
 
-function TaskTable({ tasks, onEdit, onDelete }) {
+function TaskTable({
+  tasks = [],
+  onView,
+  onEdit,
+  onDelete,
+}) {
   return (
     <table className="task-table">
       <caption className="sr-only">
         Task List
       </caption>
 
-      <thead>
+      {/* Table Header */}
+      <thead className="task-table-head">
         <tr>
-          <th>Title</th>
-          <th>Assigned To</th>
-          <th>Priority</th>
-          <th>Status</th>
-          <th>Due Date</th>
-          <th>Actions</th>
+          <th scope="col" className="task-title-column">
+            Task Title
+          </th>
+
+          <th scope="col" className="task-assignee-column">
+            Assigned To
+          </th>
+
+          <th scope="col" className="task-priority-column">
+            Priority
+          </th>
+
+          <th scope="col" className="task-status-column">
+            Status
+          </th>
+
+          <th scope="col" className="task-date-column">
+            Due Date
+          </th>
+
+          <th scope="col" className="task-actions-column">
+            Actions
+          </th>
         </tr>
       </thead>
 
-      <tbody>
+      {/* Table Body */}
+      <tbody className="task-table-body">
         {tasks.map((task) => (
           <TaskRow
             key={task._id}
             task={task}
+            onView={onView}
             onEdit={onEdit}
             onDelete={onDelete}
           />
@@ -33,4 +59,4 @@ function TaskTable({ tasks, onEdit, onDelete }) {
   );
 }
 
-export default React.memo(TaskTable);
+export default memo(TaskTable);

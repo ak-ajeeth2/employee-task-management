@@ -1,7 +1,24 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useId, useState } from "react";
+
+import {
+  FaClipboardList,
+  FaUsers,
+  FaCalendarAlt,
+  FaStickyNote,
+  FaPlus,
+  FaSave,
+  FaInfoCircle,
+} from "react-icons/fa";
+
 import { getAllUsers } from "../../services/userService";
-import { createTask, updateTask } from "../../services/taskService";
+import { createTask, updateTask,} from "../../services/taskService";
 import { toast } from "react-toastify";
+import Button from "../common/Button";
+
+// ==========================================
+// Initial Form
+// ==========================================
 
 const initialForm = {
   title: "",
@@ -9,85 +26,126 @@ const initialForm = {
   assignedTo: "",
   priority: "medium",
   status: "pending",
+  startDate: "",
   dueDate: "",
+  notes: "",
 };
 
-const TaskForm = ({
-  task,
-  onTaskCreated,
-  clearSelectedTask,
-}) => {
-  const [users, setUsers] = useState([]);
-  const [loadingUsers, setLoadingUsers] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [formData, setFormData] = useState(initialForm);
-
-  // Populate form when editing / reset when creating
-  useEffect(() => {
-    if (task) {
-      setFormData({
+const getTaskForm = (task) =>
+  task
+    ? {
         title: task.title || "",
         description: task.description || "",
-        assignedTo: task.assignedTo?._id || "",
+
+        assignedTo:
+          task.assignedTo?._id ||
+          (typeof task.assignedTo === "string"
+            ? task.assignedTo
+            : ""),
+
         priority: task.priority || "medium",
         status: task.status || "pending",
+
+        startDate: task.startDate
+          ? task.startDate.split("T")[0]
+          : "",
+
         dueDate: task.dueDate
           ? task.dueDate.split("T")[0]
           : "",
-      });
-    } else {
-      setFormData(initialForm);
-    }
-  }, [task]);
 
-  // Fetch employees
+        notes: task.notes || "",
+      }
+    : initialForm;
+
+// ==========================================
+// Task Form Component
+// ==========================================
+
+function TaskForm({
+  task,
+  onTaskCreated,
+  clearSelectedTask,
+}) {
+  const formId = useId();
+
+  const [users, setUsers] = useState([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const [formData, setFormData] = useState(
+    () => getTaskForm(task)
+  );
+
+  // ==========================================
+  // Fetch Employees
+  // ==========================================
+
   useEffect(() => {
-    fetchUsers();
+    let active = true;
+
+    getAllUsers()
+      .then((data) => {
+        if (active) {
+          setUsers(data.users || []);
+        }
+      })
+      .catch((error) => {
+        console.error("Fetch users error:", error);
+
+        toast.error(
+          error.response?.data?.message ||
+            "Failed to load employees"
+        );
+      })
+      .finally(() => {
+        if (active) {
+          setLoadingUsers(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const fetchUsers = async () => {
-    setLoadingUsers(true);
+  const employees = users.filter(
+    (user) => user.role === "employee"
+  );
 
-    try {
-      const data = await getAllUsers();
-      setUsers(data.users || []);
-    } catch (error) {
-      console.error("Fetch users error:", error);
+  // ==========================================
+  // Handle Input Changes
+  // ==========================================
 
-      toast.error(
-        error.response?.data?.message ||
-          "Failed to load employees"
-      );
-    } finally {
-      setLoadingUsers(false);
-    }
-  };
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
+    setFormData((previous) => ({
+      ...previous,
       [name]: value,
     }));
   };
+
+  // ==========================================
+  // Form Validation
+  // ==========================================
 
   const validateForm = () => {
     const title = formData.title.trim();
     const description = formData.description.trim();
 
-    // Title validation
     if (!title) {
       toast.error("Task title is required");
       return false;
     }
 
     if (title.length < 3) {
-      toast.error("Task title must be at least 3 characters");
+      toast.error(
+        "Task title must be at least 3 characters"
+      );
       return false;
     }
 
-    // Description validation
     if (!description) {
       toast.error("Task description is required");
       return false;
@@ -100,35 +158,32 @@ const TaskForm = ({
       return false;
     }
 
-    // Employee validation
     if (!formData.assignedTo) {
       toast.error("Please select an employee");
       return false;
     }
 
-    // Due date validation
     if (!formData.dueDate) {
       toast.error("Please select a due date");
       return false;
     }
 
-    // Prevent past due date
-    const selectedDate = new Date(formData.dueDate);
-    const today = new Date();
-
-    today.setHours(0, 0, 0, 0);
-    selectedDate.setHours(0, 0, 0, 0);
-
-    if (selectedDate < today) {
-      toast.error("Due date cannot be in the past");
+    if (
+      formData.startDate &&
+      new Date(formData.startDate) >
+        new Date(formData.dueDate)
+    ) {
+      toast.error(
+        "Start date cannot be after the due date"
+      );
       return false;
     }
 
-    // Priority validation
     const allowedPriorities = [
       "low",
       "medium",
       "high",
+      "critical",
     ];
 
     if (!allowedPriorities.includes(formData.priority)) {
@@ -136,11 +191,11 @@ const TaskForm = ({
       return false;
     }
 
-    // Status validation
     const allowedStatuses = [
       "pending",
       "in-progress",
       "completed",
+      "on-hold",
     ];
 
     if (!allowedStatuses.includes(formData.status)) {
@@ -151,10 +206,13 @@ const TaskForm = ({
     return true;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // ==========================================
+  // Create / Update Task
+  // ==========================================
 
-    // Prevent duplicate submission
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
     if (saving) {
       return;
     }
@@ -172,7 +230,9 @@ const TaskForm = ({
         assignedTo: formData.assignedTo,
         priority: formData.priority,
         status: formData.status,
+        startDate: formData.startDate || null,
         dueDate: formData.dueDate,
+        notes: formData.notes.trim(),
       };
 
       if (task) {
@@ -192,13 +252,13 @@ const TaskForm = ({
         );
       }
 
-      // Reset form
+      // Reset Form
       setFormData(initialForm);
 
-      // Clear selected task
+      // Clear Selected Task
       clearSelectedTask();
 
-      // Refresh task list and close modal
+      // Refresh Task List and Close Modal
       onTaskCreated();
     } catch (error) {
       console.error("Save task error:", error);
@@ -212,174 +272,425 @@ const TaskForm = ({
     }
   };
 
-  const employees = users.filter(
-    (user) => user.role === "employee"
-  );
+  // ==========================================
+  // Render
+  // ==========================================
 
   return (
     <form
       className="task-form"
       onSubmit={handleSubmit}
+      aria-busy={saving}
       noValidate
     >
-      {/* Task Title */}
-      <div className="form-group">
-        <label htmlFor="task-title">
-          Task Title
-        </label>
+      <div className="task-form-body">
 
-        <input
-          id="task-title"
-          type="text"
-          name="title"
-          placeholder="Enter task title"
-          value={formData.title}
-          onChange={handleChange}
-          disabled={saving}
-          required
-        />
-      </div>
+        {/* =================================
+            Task Information
+        ================================= */}
 
-      {/* Description */}
-      <div className="form-group">
-        <label htmlFor="task-description">
-          Description
-        </label>
+        <section className="task-form-section">
 
-        <textarea
-          id="task-description"
-          name="description"
-          placeholder="Enter task description"
-          value={formData.description}
-          onChange={handleChange}
-          disabled={saving}
-          required
-        />
-      </div>
+          <div className="task-form-section-header">
+            <div className="task-form-section-icon">
+              <FaClipboardList aria-hidden="true" />
+            </div>
 
-      <div className="form-row">
+            <div>
+              <h3>Task Information</h3>
 
-        {/* Assigned Employee */}
-        <div className="form-group">
-          <label htmlFor="assignedTo">
-            Assign Employee
-          </label>
+              <p>
+                Provide the basic details of the task.
+              </p>
+            </div>
+          </div>
 
-          <select
-            id="assignedTo"
-            name="assignedTo"
-            value={formData.assignedTo}
-            onChange={handleChange}
-            disabled={loadingUsers || saving}
-            required
-          >
-            <option value="">
-              {loadingUsers
-                ? "Loading employees..."
-                : "Select Employee"}
-            </option>
+          {/* Task Title */}
+          <div className="task-form-field">
 
-            {employees.map((employee) => (
-              <option
-                key={employee._id}
-                value={employee._id}
-              >
-                {employee.name}
-              </option>
-            ))}
-          </select>
+            <label htmlFor={`${formId}-title`}>
+              Task Title
 
-          {!loadingUsers &&
-            employees.length === 0 && (
-              <small>
-                No employees available.
+              <span className="task-required">
+                *
+              </span>
+            </label>
+
+            <input
+              id={`${formId}-title`}
+              className="task-form-input"
+              type="text"
+              name="title"
+              placeholder="Enter a descriptive task title"
+              value={formData.title}
+              onChange={handleChange}
+              maxLength={100}
+              disabled={saving}
+              aria-describedby={`${formId}-title-count`}
+              required
+            />
+
+            <div className="task-form-field-footer">
+
+              <small className="task-form-hint">
+                Minimum 3 characters
               </small>
-            )}
-        </div>
 
-        {/* Priority */}
-        <div className="form-group">
-          <label htmlFor="priority">
-            Priority
-          </label>
+              <small
+                id={`${formId}-title-count`}
+                className="task-character-count"
+              >
+                {formData.title.length} / 100
+              </small>
 
-          <select
-            id="priority"
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            disabled={saving}
-          >
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
-        </div>
+            </div>
+          </div>
 
-        {/* Status */}
-        <div className="form-group">
-          <label htmlFor="status">
-            Status
-          </label>
+          {/* Description */}
+          <div className="task-form-field">
 
-          <select
-            id="status"
-            name="status"
-            value={formData.status}
-            onChange={handleChange}
-            disabled={saving}
-          >
-            <option value="pending">
-              Pending
-            </option>
+            <label htmlFor={`${formId}-description`}>
+              Description
 
-            <option value="in-progress">
-              In Progress
-            </option>
+              <span className="task-required">
+                *
+              </span>
+            </label>
 
-            <option value="completed">
-              Completed
-            </option>
-          </select>
-        </div>
+            <textarea
+              id={`${formId}-description`}
+              className="task-form-textarea"
+              name="description"
+              placeholder="Describe the task and expected outcome..."
+              value={formData.description}
+              onChange={handleChange}
+              maxLength={500}
+              rows={4}
+              disabled={saving}
+              aria-describedby={`${formId}-description-count`}
+              required
+            />
 
-        {/* Due Date */}
-        <div className="form-group">
-          <label htmlFor="dueDate">
-            Due Date
-          </label>
+            <div className="task-form-field-footer">
 
-          <input
-            id="dueDate"
-            type="date"
-            name="dueDate"
-            value={formData.dueDate}
-            onChange={handleChange}
-            disabled={saving}
-            min={
-              new Date().toISOString().split("T")[0]
-            }
-            required
-          />
-        </div>
+              <small className="task-form-hint">
+                Minimum 5 characters
+              </small>
+
+              <small
+                id={`${formId}-description-count`}
+                className="task-character-count"
+              >
+                {formData.description.length} / 500
+              </small>
+
+            </div>
+          </div>
+
+        </section>
+
+        {/* =================================
+            Assignment and Priority
+        ================================= */}
+
+        <section className="task-form-section">
+
+          <div className="task-form-section-header">
+
+            <div className="task-form-section-icon">
+              <FaUsers aria-hidden="true" />
+            </div>
+
+            <div>
+              <h3>Assignment &amp; Priority</h3>
+
+              <p>
+                Assign responsibility and set task priority.
+              </p>
+            </div>
+
+          </div>
+
+          {/* Assigned Employee */}
+          <div className="task-form-field">
+
+            <label htmlFor={`${formId}-employee`}>
+              Assign Employee
+
+              <span className="task-required">
+                *
+              </span>
+            </label>
+
+            <select
+              id={`${formId}-employee`}
+              className="task-form-select"
+              name="assignedTo"
+              value={formData.assignedTo}
+              onChange={handleChange}
+              disabled={loadingUsers || saving}
+              required
+            >
+              <option value="">
+                {loadingUsers
+                  ? "Loading employees..."
+                  : "Select Employee"}
+              </option>
+
+              {employees.map((employee) => (
+                <option
+                  key={employee._id}
+                  value={employee._id}
+                >
+                  {employee.name}
+                </option>
+              ))}
+            </select>
+
+            {!loadingUsers &&
+              employees.length === 0 && (
+                <div className="task-form-notice">
+                  <FaInfoCircle aria-hidden="true" />
+
+                  <span>
+                    No employees available.
+                  </span>
+                </div>
+              )}
+
+          </div>
+
+          <div className="task-form-grid">
+
+            {/* Priority */}
+            <div className="task-form-field">
+
+              <label htmlFor={`${formId}-priority`}>
+                Priority
+              </label>
+
+              <select
+                id={`${formId}-priority`}
+                className="task-form-select"
+                name="priority"
+                value={formData.priority}
+                onChange={handleChange}
+                disabled={saving}
+              >
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+
+            </div>
+
+            {/* Status */}
+            <div className="task-form-field">
+
+              <label htmlFor={`${formId}-status`}>
+                Status
+              </label>
+
+              <select
+                id={`${formId}-status`}
+                className="task-form-select"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                disabled={saving}
+              >
+                <option value="pending">
+                  Pending
+                </option>
+
+                <option value="in-progress">
+                  In Progress
+                </option>
+
+                <option value="completed">
+                  Completed
+                </option>
+
+                <option value="on-hold">
+                  On Hold
+                </option>
+              </select>
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* =================================
+            Task Schedule
+        ================================= */}
+
+        <section className="task-form-section">
+
+          <div className="task-form-section-header">
+
+            <div className="task-form-section-icon">
+              <FaCalendarAlt aria-hidden="true" />
+            </div>
+
+            <div>
+              <h3>Task Schedule</h3>
+
+              <p>
+                Set the task timeline and deadline.
+              </p>
+            </div>
+
+          </div>
+
+          <div className="task-form-grid">
+
+            {/* Start Date */}
+            <div className="task-form-field">
+
+              <label htmlFor={`${formId}-start-date`}>
+                Start Date
+
+                <span className="task-optional">
+                  Optional
+                </span>
+              </label>
+
+              <input
+                id={`${formId}-start-date`}
+                className="task-form-input"
+                type="date"
+                name="startDate"
+                value={formData.startDate}
+                onChange={handleChange}
+                max={formData.dueDate || undefined}
+                disabled={saving}
+              />
+
+            </div>
+
+            {/* Due Date */}
+            <div className="task-form-field">
+
+              <label htmlFor={`${formId}-due-date`}>
+                Due Date
+
+                <span className="task-required">
+                  *
+                </span>
+              </label>
+
+              <input
+                id={`${formId}-due-date`}
+                className="task-form-input"
+                type="date"
+                name="dueDate"
+                value={formData.dueDate}
+                onChange={handleChange}
+                min={formData.startDate || undefined}
+                disabled={saving}
+                required
+              />
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* =================================
+            Additional Notes
+        ================================= */}
+
+        <section className="task-form-section">
+
+          <div className="task-form-section-header">
+
+            <div className="task-form-section-icon">
+              <FaStickyNote aria-hidden="true" />
+            </div>
+
+            <div>
+              <h3>Additional Notes</h3>
+
+              <p>
+                Include any extra instructions or context.
+              </p>
+            </div>
+
+          </div>
+
+          <div className="task-form-field">
+
+            <label htmlFor={`${formId}-notes`}>
+              Notes
+
+              <span className="task-optional">
+                Optional
+              </span>
+            </label>
+
+            <textarea
+              id={`${formId}-notes`}
+              className="task-form-textarea"
+              name="notes"
+              placeholder="Add any additional instructions or notes..."
+              value={formData.notes}
+              onChange={handleChange}
+              maxLength={1000}
+              rows={3}
+              disabled={saving}
+              aria-describedby={`${formId}-notes-count`}
+            />
+
+            <div className="task-form-field-footer">
+
+              <small className="task-form-hint">
+                Additional task information
+              </small>
+
+              <small
+                id={`${formId}-notes-count`}
+                className="task-character-count"
+              >
+                {formData.notes.length} / 1000
+              </small>
+
+            </div>
+
+          </div>
+
+        </section>
+
       </div>
 
-      {/* Submit */}
-      <div className="form-btn-container">
-        <button
+      {/* =================================
+          Form Footer
+      ================================= */}
+
+      <div className="task-form-footer">
+
+        <p className="task-form-required-info">
+          <span className="task-required">*</span>
+          {" "}Required fields
+        </p>
+
+        <Button
           type="submit"
-          className="submit-btn"
-          disabled={saving || loadingUsers}
+          variant="primary"
+          className="task-form-submit-btn"
+          icon={task ? <FaSave /> : <FaPlus />}
+          loading={saving}
+          loadingText="Saving..."
+          disabled={loadingUsers}
         >
-          {saving
-            ? "Saving..."
-            : task
-            ? "Update Task"
-            : "Create Task"}
-        </button>
+          {task ? "Update Task" : "Create Task"}
+        </Button>
+
       </div>
+
     </form>
   );
-};
+}
 
 export default TaskForm;

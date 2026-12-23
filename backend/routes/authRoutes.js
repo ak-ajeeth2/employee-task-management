@@ -2,6 +2,10 @@ import express from "express";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import {
+  loginLimiter,
+  registerLimiter,
+} from "../middleware/rateLimitMiddleware.js";
 
 const router = express.Router();
 
@@ -10,10 +14,12 @@ const router = express.Router();
 // REGISTER
 // ======================================================
 
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimiter, async (req, res) => {
   try {
-    const name = req.body.name?.trim();
-    const email = req.body.email?.trim().toLowerCase();
+    // const name = req.body.name?.trim();
+    // const email = req.body.email?.trim().toLowerCase();
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = req.body.password;
 
     // Required fields
@@ -49,20 +55,19 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    // Password validation
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be at least 6 characters",
-      });
-    }
-
-    if (password.length > 50) {
-      return res.status(400).json({
-        success: false,
-        message: "Password cannot exceed 50 characters",
-      });
-    }
+      // Password validation
+      if (
+        typeof password !== "string" ||
+        password.length < 8 ||
+        password.length > 50 ||
+        Buffer.byteLength(password, "utf8") > 72
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Password must be between 8 and 50 characters and at most 72 bytes",
+        });
+      }
 
     // Check existing user
     const existingUser = await User.findOne({ email });
@@ -119,18 +124,23 @@ router.post("/register", async (req, res) => {
 // LOGIN
 // ======================================================
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
-    const email = req.body.email?.trim().toLowerCase();
+    // const email = req.body.email?.trim().toLowerCase();
+    const email =  typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = req.body.password;
 
-    console.log("Login request:", email);
+    // console.log("Login request:", email);
 
     // Required fields
-    if (!email || !password) {
+        if (
+      !email ||
+      typeof password !== "string" ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Email and password are required",
+        message: "Valid email and password are required",
       });
     }
 
@@ -147,10 +157,7 @@ router.post("/login", async (req, res) => {
     // Find user
     const user = await User.findOne({ email });
 
-    console.log(
-      "Login user found:",
-      user ? user.email : "User not found"
-    );
+    // console.log("Login user found:", user ? user.email : "User not found");
 
     // Do not reveal whether email exists
     if (!user) {
@@ -166,10 +173,7 @@ router.post("/login", async (req, res) => {
       user.password
     );
 
-    console.log(
-      "Password valid:",
-      isPasswordCorrect
-    );
+    // console.log("Password valid:", isPasswordCorrect);
 
     if (!isPasswordCorrect) {
       return res.status(401).json({

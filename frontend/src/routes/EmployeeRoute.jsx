@@ -1,9 +1,8 @@
-import { Navigate } from "react-router-dom";
-import { getCurrentUser } from "../../utils/auth";
+import { Navigate, Outlet } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
-function EmployeeRoute({ children }) {
-  const { user,loading } = useAuth();
+function EmployeeRoute() {
+  const { user, loading } = useAuth();
 
   if (loading) return <h2>Loading...</h2>;
 
@@ -15,7 +14,7 @@ function EmployeeRoute({ children }) {
     return <Navigate to="/" replace />;
   }
 
-  return children;
+  return <Outlet />;
 }
 
 export default EmployeeRoute;

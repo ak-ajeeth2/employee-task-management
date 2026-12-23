@@ -1,25 +1,54 @@
-import React, { memo } from "react";
+
+import { memo } from "react";
 import EmployeeRow from "./EmployeeRow";
 
 function EmployeeTable({ users = [], onEdit, onDelete }) {
   return (
-    <div className="table-responsive">
       <table className="employee-table">
-        <caption className="sr-only">
+      <caption className="tf-sr-only">
           Employee List
         </caption>
 
-        <thead>
-          <tr>
-            <th>Employee</th>
-            <th>Role</th>
-            <th>Tasks</th>
-            <th>Joined</th>
-            <th>Actions</th>
+      <thead className="employee-table-head">
+        <tr>
+          <th
+            scope="col"
+            className="employee-name-column"
+          >
+            Employee
+          </th>
+
+          <th
+            scope="col"
+            className="employee-role-column"
+          >
+            Role
+          </th>
+
+          <th
+            scope="col"
+            className="employee-tasks-column"
+          >
+            Tasks
+          </th>
+
+          <th
+            scope="col"
+            className="employee-joined-column"
+          >
+            Joined
+          </th>
+
+          <th
+            scope="col"
+            className="employee-actions-column"
+          >
+            Actions
+          </th>
           </tr>
         </thead>
 
-        <tbody>
+      <tbody className="employee-table-body">
           {users.length > 0 ? (
             users.map((user) => (
               <EmployeeRow
@@ -31,14 +60,16 @@ function EmployeeTable({ users = [], onEdit, onDelete }) {
             ))
           ) : (
             <tr>
-              <td colSpan="5" className="empty-table">
+            <td
+              colSpan={5}
+              className="employee-table-empty"
+            >
                 No employees found.
               </td>
             </tr>
           )}
         </tbody>
       </table>
-    </div>
   );
 }
 

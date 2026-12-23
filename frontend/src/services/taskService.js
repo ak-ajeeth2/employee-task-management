@@ -7,12 +7,16 @@ export const getDashboardStatus = async ()=>{
 };
 
 //Tasks
-export const getAllTasks = async ()=>{
-    const response = await api.get("/task");
-    return response.data;
+export const getAllTasks = async (params = {}, signal) => {
+  const response = await api.get("/task", { params, signal });
+  return response.data;
 };
-export const getMyTasks = async () => {
-  const response = await api.get("/task/my-tasks");
+export const getMyTasks = async (params = {}, signal) => {
+  const response = await api.get("/task/my-tasks", { params, signal });
+  return response.data;
+};
+export const getTaskById = async (id) => {
+  const response = await api.get(`/task/${id}`);
   return response.data;
 };
 
@@ -38,5 +42,10 @@ export const updateTaskStatus = async (id, status) => {
     status,
   });
 
+  return response.data;
+};
+
+export const addTaskComment = async (id, text) => {
+  const response = await api.post(`/task/${id}/comments`, { text });
   return response.data;
 };
